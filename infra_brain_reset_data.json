@@ -1,0 +1,145 @@
+{
+  "tasks": [
+    [
+      "6:00 AM",
+      "Wake up (no phone) + warm lemon water"
+    ],
+    [
+      "6:15 AM",
+      "Sunlight walk (20 min)"
+    ],
+    [
+      "6:40 AM",
+      "Exercise (20 min)"
+    ],
+    [
+      "7:10 AM",
+      "Cold shower"
+    ],
+    [
+      "7:20 AM",
+      "Black coffee / green tea"
+    ],
+    [
+      "7:30 AM",
+      "Protein breakfast (eggs/dal/sprouts)"
+    ],
+    [
+      "8:00 – 9:00 AM",
+      "Deep work session (Pomodoro)"
+    ],
+    [
+      "9:00 – 11:00 AM",
+      "Most important tasks"
+    ],
+    [
+      "11:00 – 11:10 AM",
+      "Short walk + water"
+    ],
+    [
+      "11:10 – 1:00 PM",
+      "Pomodoro work cycles"
+    ],
+    [
+      "1:00 PM",
+      "Lunch (dal/paneer/eggs + veggies)"
+    ],
+    [
+      "1:30 PM",
+      "Light walk outside"
+    ],
+    [
+      "2:00 – 2:20 PM",
+      "Power nap (≤20 min)"
+    ],
+    [
+      "2:30 – 3:00 PM",
+      "Stretching + hydration"
+    ],
+    [
+      "3:00 – 6:00 PM",
+      "Skill learning / projects"
+    ],
+    [
+      "6:00 – 7:00 PM",
+      "Social bonding (family/friends)"
+    ],
+    [
+      "7:00 – 8:00 PM",
+      "Sports / laughter session"
+    ],
+    [
+      "8:00 PM",
+      "Light dinner"
+    ],
+    [
+      "8:30 PM",
+      "Phone out of bedroom"
+    ],
+    [
+      "9:00 PM",
+      "Digital detox (no screens)"
+    ],
+    [
+      "9:15 PM",
+      "Herbal tea"
+    ],
+    [
+      "9:30 PM",
+      "Gratitude + urges tracking"
+    ],
+    [
+      "9:45 PM",
+      "Meditation / breathing (10–15 min)"
+    ],
+    [
+      "10:00 PM",
+      "Read (non‑erotic, inspiring)"
+    ],
+    [
+      "10:30 – 11:00 PM",
+      "Sleep (7–8 hrs)"
+    ]
+  ],
+  "dayLog": {
+    "2025-08-21": {
+      "checks": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "completed": 0,
+      "total": 25
+    }
+  }
+}
+
+
+
+
+
+
+
+

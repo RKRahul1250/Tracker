@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rahul's Brain Reset Tracker</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root{
+      --bg:#0b1020;           /* deep blue-black */
+      --card:#121932;         /* card bg */
+      --muted:#9aa3b2;        /* muted text */
+      --text:#eaf1ff;         /* main text */
+      --brand:#7c4dff;        /* violet */
+      --accent:#00d19a;       /* teal */
+      --danger:#ff5d6c;       /* red */
+      --warn:#ffb020;         /* amber */
+      --ok:#4caf50;           /* green */
+      --shadow: 0 10px 30px rgba(0,0,0,.3);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:linear-gradient(180deg,#0b1020 0%,#0a0f1d 100%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;min-height:100%}
+    .container{max-width:1100px;margin:24px auto;padding:0 16px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .title{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--accent));box-shadow:var(--shadow);font-weight:800}
+    h1{font-family:Poppins,Inter,sans-serif;font-size:22px;margin:0}
+    .quote{font-size:14px;color:var(--muted)}
+
+    .tabs{display:flex;gap:10px;flex-wrap:wrap}
+    .tab{padding:10px 16px;border-radius:999px;border:1px solid #283255;color:#cfe1ff;background:#0e1430;cursor:pointer}
+    .tab.active{background:linear-gradient(135deg,#182042,#0f1636);border-color:#49527c}
+
+    .grid{display:grid;grid-template-columns:1.4fr .9fr;gap:18px;margin-top:16px}
+    @media (max-width: 900px){.grid{grid-template-columns:1fr}}
+
+    .card{background:linear-gradient(180deg,#0e1531 0%, #0c132b 100%);border:1px solid #1e2748;border-radius:var(--radius);box-shadow:var(--shadow)}
+    .card h2{margin:0;padding:16px 18px;border-bottom:1px solid #1e2a52;font-size:16px}
+    .card .body{padding:14px 16px}
+
+    .task{display:grid;grid-template-columns:82px 1fr 70px;align-items:center;gap:10px;padding:10px;border-radius:14px;border:1px solid #1b2445;background:#0d1534;margin-bottom:10px}
+    .time{font-weight:700;color:#c9d6ff}
+    .activity{font-size:14px}
+    .tick-wrap{display:flex;justify-content:flex-end}
+    .tick{appearance:none;width:28px;height:28px;border-radius:8px;border:2px solid #2d3a6e;background:#0b1230;display:grid;place-items:center;cursor:pointer}
+    .tick:checked{background:linear-gradient(135deg,var(--accent),#0cf2b8);border-color:#0cf2b8}
+
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+    .btn{padding:10px 14px;border-radius:12px;border:1px solid #2a376d;background:#0e1636;color:#e8f0ff;cursor:pointer}
+    .btn.primary{background:linear-gradient(135deg,#7c4dff,#00d19a);border:none;color:white}
+    .btn.ghost{background:transparent;border:1px dashed #2a376d}
+
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .stat{background:#0e1636;border:1px solid #1d2957;border-radius:16px;padding:14px}
+    .stat .label{color:var(--muted);font-size:12px}
+    .stat .val{font-size:24px;font-weight:800;margin-top:4px}
+
+    .kudos{padding:12px 14px;background:linear-gradient(90deg,rgba(0,209,154,.12),rgba(124,77,255,.12));border:1px solid #214a4a;border-radius:14px;font-size:14px}
+
+    .progress-table{width:100%;border-collapse:collapse}
+    .progress-table th,.progress-table td{border-bottom:1px solid #1b2445;padding:10px;text-align:left}
+    .pill{padding:6px 10px;border-radius:999px;font-size:12px;border:1px solid #1e2b57}
+    .pill.ok{background:rgba(0,209,154,.12);color:#aaf3e0;border-color:#2b6f64}
+    .pill.warn{background:rgba(255,176,32,.12);color:#ffe2ae;border-color:#7a5d1a}
+
+    footer{margin:32px 0;color:#7f8ab3;font-size:12px;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+        <div class="logo">IN</div>
+        <div>
+          <h1>Infra – Brain Reset Tracker</h1>
+          <div class="quote" id="quote">Win the morning → win the day.</div>
+        </div>
+      </div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="today">Today</button>
+        <button class="tab" data-tab="progress">Progress</button>
+        <button class="tab" data-tab="settings">Settings</button>
+      </nav>
+    </header>
+
+    <!-- TODAY -->
+    <section id="today" class="grid">
+      <div class="card">
+        <h2>Today’s Routine (tick as you go)</h2>
+        <div class="body" id="tasks"></div>
+      </div>
+      <div class="card">
+        <h2>Dashboard</h2>
+        <div class="body">
+          <div class="stats">
+            <div class="stat"><div class="label">Completed Today</div><div class="val" id="completedToday">0</div></div>
+            <div class="stat"><div class="label">Total Tasks</div><div class="val" id="totalTasks">0</div></div>
+            <div class="stat"><div class="label">Current Streak</div><div class="val" id="streak">0 🔥</div></div>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="saveDay">Save Day</button>
+            <button class="btn" id="resetToday">Reset Today</button>
+            <button class="btn ghost" id="exportJson">Export Data</button>
+          </div>
+          <div class="kudos" id="kudos">Every ✅ rewires your brain toward focus, calm, and power.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="progress" class="grid" style="display:none">
+      <div class="card">
+        <h2>30‑Day Progress Table</h2>
+        <div class="body">
+          <table class="progress-table" id="progressTable">
+            <thead>
+              <tr><th>Day</th><th>Date</th><th>Completed</th><th>Total</th><th>Productivity</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Productivity Chart</h2>
+        <div class="body">
+          <canvas id="lineChart" height="260"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings" class="grid" style="display:none;grid-template-columns:1fr">
+      <div class="card">
+        <h2>Routine Settings</h2>
+        <div class="body">
+          <p class="quote">Edit your routine (add/remove). Changes save automatically.</p>
+          <div class="row">
+            <input id="newTime" placeholder="e.g., 6:00 AM" class="btn" style="flex:0 0 160px"/>
+            <input id="newActivity" placeholder="Activity" class="btn" style="flex:1"/>
+            <button id="addTask" class="btn primary">Add Task</button>
+          </div>
+          <div id="editList"></div>
+          <div class="row">
+            <button id="restoreDefaults" class="btn">Restore Default Routine</button>
+            <button id="clearAll" class="btn" style="color:#ffb4bd;border-color:#663a43">Clear All Data</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>© Rahul • Built for consistency, clarity, and calm.</footer>
+  </div>
+
+<script>
+/* ------------------ DATA ------------------ */
+const DEFAULT_TASKS = [
+  ["6:00 AM", "Wake up (no phone) + warm lemon water"],
+  ["6:15 AM", "Sunlight walk (20 min)"],
+  ["6:40 AM", "Exercise (20 min)"],
+  ["7:10 AM", "Cold shower"],
+  ["7:20 AM", "Black coffee / green tea"],
+  ["7:30 AM", "Protein breakfast (eggs/dal/sprouts)"],
+  ["8:00 – 9:00 AM", "Deep work session (Pomodoro)"],
+  ["9:00 – 11:00 AM", "Most important tasks"],
+  ["11:00 – 11:10 AM", "Short walk + water"],
+  ["11:10 – 1:00 PM", "Pomodoro work cycles"],
+  ["1:00 PM", "Lunch (dal/paneer/eggs + veggies)"],
+  ["1:30 PM", "Light walk outside"],
+  ["2:00 – 2:20 PM", "Power nap (≤20 min)"],
+  ["2:30 – 3:00 PM", "Stretching + hydration"],
+  ["3:00 – 6:00 PM", "Skill learning / projects"],
+  ["6:00 – 7:00 PM", "Social bonding (family/friends)"],
+  ["7:00 – 8:00 PM", "Sports / laughter session"],
+  ["8:00 PM", "Light dinner"],
+  ["8:30 PM", "Phone out of bedroom"],
+  ["9:00 PM", "Digital detox (no screens)"],
+  ["9:15 PM", "Herbal tea"],
+  ["9:30 PM", "Gratitude + urges tracking"],
+  ["9:45 PM", "Meditation / breathing (10–15 min)"],
+  ["10:00 PM", "Read (non‑erotic, inspiring)"],
+  ["10:30 – 11:00 PM", "Sleep (7–8 hrs)"]
+];
+
+const store = {
+  load(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{ return fallback}},
+  save(key, val){localStorage.setItem(key, JSON.stringify(val))}
+};
+
+let tasks = store.load('tasks', DEFAULT_TASKS);
+let dayLog = store.load('dayLog', {});   // { 'YYYY-MM-DD': { checks: [true/false], completed:n, total:m } }
+
+/* ------------------ UTIL ------------------ */
+const todayKey = ()=> new Date().toISOString().slice(0,10);
+const fmt = (d)=> new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+
+/* ------------------ UI BUILDERS ------------------ */
+const tasksWrap = document.getElementById('tasks');
+const totalTasksEl = document.getElementById('totalTasks');
+const completedTodayEl = document.getElementById('completedToday');
+const streakEl = document.getElementById('streak');
+
+function renderTasks(){
+  tasksWrap.innerHTML = '';
+  const today = dayLog[todayKey()]?.checks ?? Array(tasks.length).fill(false);
+  tasks.forEach(([time, activity], i)=>{
+    const row = document.createElement('div');
+    row.className='task';
+    row.innerHTML = `
+      <div class="time">${time}</div>
+      <div class="activity">${activity}</div>
+      <label class="tick-wrap"><input type="checkbox" class="tick" data-idx="${i}"></label>
+    `;
+    const cb = row.querySelector('input');
+    cb.checked = !!today[i];
+    cb.addEventListener('change', ()=>{
+      const day = dayLog[todayKey()]?.checks ?? Array(tasks.length).fill(false);
+      day[i] = cb.checked;
+      const completed = day.filter(Boolean).length;
+      dayLog[todayKey()] = { checks: day, completed, total: tasks.length };
+      store.save('dayLog', dayLog);
+      updateStats();
+    });
+    tasksWrap.appendChild(row);
+  });
+  totalTasksEl.textContent = tasks.length;
+  updateStats();
+}
+
+function updateStats(){
+  const today = dayLog[todayKey()]?.checks ?? [];
+  const completed = today.filter(Boolean).length;
+  completedTodayEl.textContent = completed;
+  totalTasksEl.textContent = tasks.length;
+  streakEl.textContent = streakCount() + ' 🔥';
+}
+
+function streakCount(){
+  // count continuous days from today backwards where productivity > 0 and saved
+  let count = 0;
+  for(let i=0;i<365;i++){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const k = d.toISOString().slice(0,10);
+    const entry = dayLog[k];
+    if(!entry || entry.completed===0) break; else count++;
+  }
+  return count;
+}
+
+/* ------------------ SAVE / RESET / EXPORT ------------------ */
+
+document.getElementById('saveDay').addEventListener('click', ()=>{
+  const checks = [...document.querySelectorAll('.tick')].map(el=>el.checked);
+  const completed = checks.filter(Boolean).length;
+  dayLog[todayKey()] = { checks, completed, total: tasks.length };
+  store.save('dayLog', dayLog);
+  updateStats();
+  pulse('kudos', `Saved! ${completed}/${tasks.length} complete. Keep stacking wins.`);
+  buildProgressTable();
+  drawChart();
+});
+
+document.getElementById('resetToday').addEventListener('click', ()=>{
+  document.querySelectorAll('.tick').forEach(el=> el.checked=false);
+  dayLog[todayKey()] = { checks: Array(tasks.length).fill(false), completed: 0, total: tasks.length };
+  store.save('dayLog', dayLog);
+  updateStats();
+  pulse('kudos', 'Reset for today. Fresh start.');
+});
+
+document.getElementById('exportJson').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify({tasks, dayLog}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rahul_brain_reset_data.json';
+  a.click();
+});
+
+function pulse(id, text){
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:600});
+}
+
+/* ------------------ PROGRESS VIEW ------------------ */
+const tbody = document.querySelector('#progressTable tbody');
+let lineChart;
+
+function buildProgressTable(){
+  tbody.innerHTML = '';
+  // last 30 days including today
+ const start = new Date();
+  start.setDate(start.getDate() + 1); // tomorrow
+  const days = [];
+  for(let i=0;i<30;i++){
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    const k = d.toISOString().slice(0,10);
+    const entry = dayLog[k] ?? {completed:0,total:tasks.length};
+    const pct = entry.total? Math.round((entry.completed/entry.total)*100) : 0;
+    days.push({k, date:fmt(k), done:entry.completed, total:entry.total, pct});
+  }
+  days.forEach((row, idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx+1}</td>
+      <td>${row.date}</td>
+      <td>${row.done}</td>
+      <td>${row.total}</td>
+      <td><span class="pill ${row.pct>=80?'ok':(row.pct? 'warn':'')}">${row.pct}%</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function drawChart(){
+  const labels = [];
+  const data = [];
+  for(let i=0;i<30;i++){
+    const d = new Date(); d.setDate(d.getDate()+i);
+    const k = d.toISOString().slice(0,10);
+    const entry = dayLog[k] ?? {completed:0,total:tasks.length};
+    labels.push(fmt(k));
+    data.push(entry.total? Math.round((entry.completed/entry.total)*100) : 0);
+  }
+  const ctx = document.getElementById('lineChart');
+  if(lineChart) lineChart.destroy();
+  lineChart = new Chart(ctx, {
+    type:'line',
+    data:{labels, datasets:[{label:'Productivity %', data, tension:.35, fill:true}]},
+    options:{
+      responsive:true,
+      plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true,max:100,ticks:{stepSize:20}}}
+    }
+  });
+}
+
+/* ------------------ SETTINGS ------------------ */
+const editList = document.getElementById('editList');
+function renderEdit(){
+  editList.innerHTML = '';
+  tasks.forEach(([time, text], i)=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'task';
+    wrap.innerHTML = `
+      <input value="${time}" class="btn" style="width:120px"/>
+      <input value="${text}" class="btn" style="flex:1"/>
+      <div class="tick-wrap" style="gap:8px">
+        <button class="btn" data-act="up">↑</button>
+        <button class="btn" data-act="down">↓</button>
+        <button class="btn" data-act="del" style="color:#ff9aa6;border-color:#67333d">Delete</button>
+      </div>`;
+    const [timeInput, textInput] = wrap.querySelectorAll('input');
+    timeInput.addEventListener('change', ()=>{ tasks[i][0]=timeInput.value; store.save('tasks',tasks); renderTasks(); });
+    textInput.addEventListener('change', ()=>{ tasks[i][1]=textInput.value; store.save('tasks',tasks); renderTasks(); });
+    wrap.querySelector('[data-act="del"]').onclick = ()=>{ tasks.splice(i,1); store.save('tasks',tasks); renderEdit(); renderTasks(); };
+    wrap.querySelector('[data-act="up"]').onclick = ()=>{ if(i>0){ [tasks[i-1],tasks[i]]=[tasks[i],tasks[i-1]]; store.save('tasks',tasks); renderEdit(); renderTasks(); }};
+    wrap.querySelector('[data-act="down"]').onclick = ()=>{ if(i<tasks.length-1){ [tasks[i+1],tasks[i]]=[tasks[i],tasks[i+1]]; store.save('tasks',tasks); renderEdit(); renderTasks(); }};
+    editList.appendChild(wrap);
+  });
+}
+
+document.getElementById('addTask').onclick = ()=>{
+  const t = document.getElementById('newTime');
+  const a = document.getElementById('newActivity');
+  if(!t.value || !a.value) return;
+  tasks.push([t.value, a.value]);
+  t.value=''; a.value='';
+  store.save('tasks', tasks);
+  renderTasks(); renderEdit();
+};
+
+document.getElementById('restoreDefaults').onclick = ()=>{
+  tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+  store.save('tasks', tasks);
+  renderTasks(); renderEdit();
+};
+
+document.getElementById('clearAll').onclick = ()=>{
+  if(!confirm('This will clear ALL your saved data (tasks + progress). Continue?')) return;
+  localStorage.removeItem('tasks');
+  localStorage.removeItem('dayLog');
+  tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+  dayLog = {};
+  renderTasks(); renderEdit(); buildProgressTable(); drawChart();
+};
+
+/* ------------------ TABS ------------------ */
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const name = btn.dataset.tab;
+    document.getElementById('today').style.display = name==='today'? 'grid':'none';
+    document.getElementById('progress').style.display = name==='progress'? 'grid':'none';
+    document.getElementById('settings').style.display = name==='settings'? 'grid':'none';
+    if(name==='progress'){ buildProgressTable(); drawChart(); }
+  })
+});
+
+/* ------------------ QUOTES ------------------ */
+const quotes = [
+  'Win the morning → win the day.',
+  'Small wins repeated daily create massive change.',
+  'You don’t need more motivation. You need a plan you follow.',
+  'Discipline is freedom. ✅ today = easier tomorrow.',
+  'Protect dopamine: sunlight, sweat, sleep, social.'
+];
+setInterval(()=>{
+  const q = document.getElementById('quote');
+  q.textContent = quotes[Math.floor(Math.random()*quotes.length)];
+}, 5000);
+
+/* ------------------ INIT ------------------ */
+renderTasks();
+renderEdit();
+buildProgressTable();
+
+</script>
+</body>
+</html>
